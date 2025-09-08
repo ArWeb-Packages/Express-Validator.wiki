@@ -106,3 +106,5 @@ router.post(
   postStudents
 );
 ```
+
+_**N.B.:**_ Use connection pool
