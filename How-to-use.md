@@ -3,9 +3,7 @@
 ```bash
 import { Validator } from "@arweb/express-validate-rules";
 import connection from "../connection.js";
-import path from "path";
-import fs from "fs";
-import { fileURLToPath } from "url";
+
 
 const dbConnection = { type: "mysql", client: connection };
 
