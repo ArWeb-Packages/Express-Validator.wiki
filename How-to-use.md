@@ -1,7 +1,7 @@
 **Make a validator.js file as middleware**
 
 ```bash
-import { Validator } from "@arweb/express-validator";
+import { Validator } from "@arweb/express-validate-rules";
 import connection from "../connection.js";
 import path from "path";
 import fs from "fs";
