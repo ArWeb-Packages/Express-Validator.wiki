@@ -2,12 +2,15 @@
 
 ```bash
 import { Validator } from "@arweb/express-validate-rules";
-import connection from "../connection.js";
+import mysqlConnection from "../connection.js";
+import path from "path";
+import fs from "fs";
 
+const MAX_IMAGE_SIZE = 2000000; // 2MB
+const dbConnections = { type: "mysql", client: mysqlConnection };
 
-const dbConnection = { type: "mysql", client: connection };
-
-const rules = {
+// 🔹 Function to build rules dynamically
+const getRules = (req) => ({
   first_name: [
     { validator: "required", message: "First name is required" },
     { validator: "alpha", message: "First name must only contain letters" },
@@ -44,8 +47,24 @@ const rules = {
       options: {
         collection: "student",
         field: "email",
+        ...(req.params?.student_id
+          ? {
+              exclude: {
+                field: "student_id",
+                value: req.params.student_id,
+              },
+            }
+          : {}),
       },
       message: "Email already exists",
+    },
+  ],
+  password: [
+    { validator: "required", message: "Password is required" },
+    {
+      validator: "string_length",
+      options: { length: 20, length_type: "max" },
+      message: "Maximum : 20 characters allowed",
     },
   ],
   profile_picture: [
@@ -56,14 +75,16 @@ const rules = {
     },
     {
       validator: "file_storage_size",
-      options: { size_bytes: 2 * 1024 * 1024, size_type: "max" }, // ✅ fixed 2MB
+      options: { size_bytes: MAX_IMAGE_SIZE, size_type: "max" },
       message: "File must be under 2MB",
     },
   ],
-};
+});
 
 // 🔹 Middleware
 const validation = async (req, res, next) => {
+  const rules = getRules(req); // build rules dynamically here
+
   const data = {
     first_name: req.body.first_name,
     last_name: req.body.last_name,
@@ -71,24 +92,43 @@ const validation = async (req, res, next) => {
     profile_picture: req.file,
   };
 
-  const validator = new Validator(rules, dbConnection, {
-    errorStrategy: "all",
-  });
-
-//   const validator = new Validator(rules, { type: "mysql", client: connection }, {
+  const validator = new Validator(rules, dbConnections, {
     errorStrategy: "all",
   });
 
   const errors = await validator.validate(data);
-
   if (errors) {
     return res.status(400).json({ errors });
+  }
+
+  const file = req.file;
+  if (file) {
+    try {
+      const uploadDir = path.join("public", "uploads", "student");
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      const extension = path.extname(file.originalname);
+      const trimmedFirstName = req.body.first_name.trim().replace(/\s+/g, "_");
+      const filename = `${trimmedFirstName}${extension}`;
+      const filepath = path.join(uploadDir, filename);
+
+      await fs.promises.writeFile(filepath, file.buffer);
+      req.savedFileName = filename;
+    } catch (err) {
+      return res.status(500).json({
+        statusCode: 500,
+        message: "Server error during file saving",
+      });
+    }
   }
 
   next();
 };
 
 export default validation;
+
 ```
 
 ***
