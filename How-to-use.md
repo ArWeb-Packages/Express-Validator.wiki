@@ -125,3 +125,6 @@ router.post(
 ```
 
 _**N.B.:**_ Use connection pool
+---
+
+Better make two validations file. One for insert and other for update. It will be much better
