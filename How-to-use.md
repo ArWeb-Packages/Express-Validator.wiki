@@ -99,12 +99,12 @@ Use it like
 
 ```bash
 
-import validateStudentData from "../shared/middlewares/student_validator.js";
+import validation from "../shared/middlewares/student_validator.js";
 
 router.post(
   "/",
   uploadStudentProPic.single("profile_picture"),
-  validateStudentData,
+  validation,
   postStudents
 );
 ```
