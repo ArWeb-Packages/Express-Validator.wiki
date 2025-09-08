@@ -3,17 +3,13 @@
 ```bash
 import { Validator } from "@arweb/express-validate-rules";
 import mysqlConnection from "../connection.js";
-import path from "path";
-import fs from "fs";
 
 const MAX_IMAGE_SIZE = 2000000; // 2MB
 const dbConnections = { type: "mysql", client: mysqlConnection };
 
-// 🔹 Function to build rules dynamically
 const getRules = (req) => ({
   first_name: [
     { validator: "required", message: "First name is required" },
-    { validator: "alpha", message: "First name must only contain letters" },
     {
       validator: "string_length",
       options: { length: 3, length_type: "min" },
@@ -27,7 +23,6 @@ const getRules = (req) => ({
   ],
   last_name: [
     { validator: "required", message: "Last name is required" },
-    { validator: "alpha", message: "Last name must only contain letters" },
     {
       validator: "string_length",
       options: { length: 3, length_type: "min" },
@@ -83,51 +78,33 @@ const getRules = (req) => ({
 
 // 🔹 Middleware
 const validation = async (req, res, next) => {
-  const rules = getRules(req); // build rules dynamically here
+  const rules = getRules(req);
 
   const data = {
     first_name: req.body.first_name,
     last_name: req.body.last_name,
     email: req.body.email,
     profile_picture: req.file,
+    password: req.body.password,
   };
 
-  const validator = new Validator(rules, dbConnections, {
-    errorStrategy: "all",
-  });
+  const validator = new Validator(rules, dbConnections);
 
   const errors = await validator.validate(data);
+
   if (errors) {
-    return res.status(400).json({ errors });
-  }
-
-  const file = req.file;
-  if (file) {
-    try {
-      const uploadDir = path.join("public", "uploads", "student");
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-
-      const extension = path.extname(file.originalname);
-      const trimmedFirstName = req.body.first_name.trim().replace(/\s+/g, "_");
-      const filename = `${trimmedFirstName}${extension}`;
-      const filepath = path.join(uploadDir, filename);
-
-      await fs.promises.writeFile(filepath, file.buffer);
-      req.savedFileName = filename;
-    } catch (err) {
-      return res.status(500).json({
-        statusCode: 500,
-        message: "Server error during file saving",
-      });
-    }
+    return res.status(400).json({
+      statusCode: 400,
+      message: "Recorrect errors",
+      error: errors,
+    });
   }
 
   next();
 };
 
 export default validation;
+
 
 ```
 
