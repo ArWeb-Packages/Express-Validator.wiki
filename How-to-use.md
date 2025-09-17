@@ -7,78 +7,76 @@ import mysqlConnection from "../connection.js";
 const MAX_IMAGE_SIZE = 2000000; // 2MB
 const dbConnections = { type: "mysql", client: mysqlConnection };
 
-const getRules = (req) => ({
-  first_name: [
-    { validator: "required", message: "First name is required" },
-    {
-      validator: "string_length",
-      options: { length: 3, length_type: "min" },
-      message: "First name must be at least 3 chars",
-    },
-    {
-      validator: "string_length",
-      options: { length: 15, length_type: "max" },
-      message: "First name must be at most 15 chars",
-    },
-  ],
-  last_name: [
-    { validator: "required", message: "Last name is required" },
-    {
-      validator: "string_length",
-      options: { length: 3, length_type: "min" },
-      message: "Last name must be at least 3 chars",
-    },
-    {
-      validator: "string_length",
-      options: { length: 15, length_type: "max" },
-      message: "Last name must be at most 15 chars",
-    },
-  ],
-  email: [
-    { validator: "required", message: "Email is required" },
-    { validator: "email", message: "Email must be valid" },
-    {
-      validator: "unique",
-      options: {
-        collection: "student",
-        field: "email",
-        ...(req.params?.student_id
-          ? {
-              exclude: {
-                field: "student_id",
-                value: req.params.student_id,
-              },
-            }
-          : {}),
-      },
-      message: "Email already exists",
-    },
-  ],
-  password: [
-    { validator: "required", message: "Password is required" },
-    {
-      validator: "string_length",
-      options: { length: 20, length_type: "max" },
-      message: "Maximum : 20 characters allowed",
-    },
-  ],
-  profile_picture: [
-    {
-      validator: "file_mime",
-      options: { types: ["image/jpeg", "image/png"] },
-      message: "Only JPG or PNG allowed",
-    },
-    {
-      validator: "file_storage_size",
-      options: { size_bytes: MAX_IMAGE_SIZE, size_type: "max" },
-      message: "File must be under 2MB",
-    },
-  ],
-});
-
 // 🔹 Middleware
 const validation = async (req, res, next) => {
-  const rules = getRules(req);
+  const rules = {
+    first_name: [
+      { validator: "required", message: "First name is required" },
+      {
+        validator: "string_length",
+        options: { length: 3, length_type: "min" },
+        message: "First name must be at least 3 chars",
+      },
+      {
+        validator: "string_length",
+        options: { length: 15, length_type: "max" },
+        message: "First name must be at most 15 chars",
+      },
+    ],
+    last_name: [
+      { validator: "required", message: "Last name is required" },
+      {
+        validator: "string_length",
+        options: { length: 3, length_type: "min" },
+        message: "Last name must be at least 3 chars",
+      },
+      {
+        validator: "string_length",
+        options: { length: 15, length_type: "max" },
+        message: "Last name must be at most 15 chars",
+      },
+    ],
+    email: [
+      { validator: "required", message: "Email is required" },
+      { validator: "email", message: "Email must be valid" },
+      {
+        validator: "unique",
+        options: {
+          collection: "student",
+          field: "email",
+          ...(req.params?.student_id
+            ? {
+                exclude: {
+                  field: "student_id",
+                  value: req.params.student_id,
+                },
+              }
+            : {}),
+        },
+        message: "Email already exists",
+      },
+    ],
+    password: [
+      { validator: "required", message: "Password is required" },
+      {
+        validator: "string_length",
+        options: { length: 20, length_type: "max" },
+        message: "Maximum : 20 characters allowed",
+      },
+    ],
+    profile_picture: [
+      {
+        validator: "file_mime",
+        options: { types: ["image/jpeg", "image/png"] },
+        message: "Only JPG or PNG allowed",
+      },
+      {
+        validator: "file_storage_size",
+        options: { size_bytes: MAX_IMAGE_SIZE, size_type: "max" },
+        message: "File must be under 2MB",
+      },
+    ],
+  };
 
   const data = {
     first_name: req.body.first_name,
