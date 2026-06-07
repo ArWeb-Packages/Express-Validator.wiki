@@ -7,6 +7,16 @@ import mysqlConnection from "../connection.js";
 const MAX_IMAGE_SIZE = 2000000; // 2MB
 const dbConnections = { type: "mysql", client: mysqlConnection };
 
+/*******************************
+ CUSTOM RULE
+*******************************/
+
+const emptyArray = async (value) => {
+	if (!Array.isArray(value)) return false;
+
+	return value.length > 0;
+};
+
 // 🔹 Middleware
 const validation = async (req, res, next) => {
   const rules = {
@@ -64,6 +74,12 @@ const validation = async (req, res, next) => {
         message: "Maximum : 20 characters allowed",
       },
     ],
+     skills: [
+		{
+		  validator: "empty_array",
+		  message: "Required"
+		}
+	],
     profile_picture: [
       {
         validator: "file_mime",
@@ -87,6 +103,8 @@ const validation = async (req, res, next) => {
   };
 
   const validator = new Validator(rules, dbConnections);
+
+  validator.addRule("empty_array", emptyArray); // If any custom rules added
 
   const errors = await validator.validate(data);
 
